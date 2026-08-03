@@ -1,0 +1,31 @@
+# Python & Caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+
+# Secrets & Environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local Databases & Logs
+*.db
+*.sqlite
+*.sqlite3
+*.log
+uploads/
+instance/
+
+# OS / Temp
+.DS_Store
+.~lock.*
+~$*
+*.bak
