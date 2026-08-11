@@ -1,0 +1,96 @@
+
+Kaggle Competition Structure
+This assignment includes a Kaggle competition component.
+Students are required to train machine learning or deep learning models and submit their predictions to Kaggle. Kaggle will automatically evaluate the predictions using a predefined metric and display the results on the leaderboard.
+This system allows students to compare their model performance with others and iteratively improve their solutions.
+Make sure to name the kaggle notebook as rollNumber-notebook-26T2 , below is one such example: 
+21f1006236-notebook-26T2
+After creating kaggle notebook, share it with username avinashsingh913 , meaning add avinashsingh913 as collaborator and provide edit access while sharing. Keep your notebook private, DO NOT make it public.
+
+1. Leaderboard System
+Kaggle competitions use two types of leaderboards to evaluate model performance.
+1.1 Public Leaderboard
+During the competition:
+Your submission is evaluated on 65% of the hidden test dataset.
+The resulting score is displayed on the public leaderboard.
+This allows participants to monitor their progress and compare performance with others.
+The public leaderboard is mainly used for guidance and experimentation during the competition.
+Students should note that a high public leaderboard score does not guarantee a high final ranking.
+1.2 Private Leaderboard
+After the competition ends:
+The remaining 35% of the hidden test dataset is used for evaluation.
+This evaluation generates the private leaderboard score.
+The final rankings are based on the private leaderboard.
+This system helps prevent overfitting to the public leaderboard and ensures that models generalize well to unseen data.
+2. Submission Format
+Students must submit a CSV file containing their predictions.
+File name:
+submission.csv
+The format of the file must match the sample_submission.csv file provided in the Kaggle competition. If the submission format is incorrect, Kaggle will reject the submission.
+3. Competition Workflow
+Students should follow the general workflow below when participating in the competition.
+Step 1: Understand the Problem
+Carefully read the problem statement
+Understand the dataset structure
+Step 2: Explore the Dataset
+Students should perform Exploratory Data Analysis (EDA) such as:
+Visualizing sample images
+Understanding image resolution and format
+This step helps in designing better training strategies.
+Step 3: Data Preprocessing
+Typical preprocessing steps may include:
+Image resizing
+Normalization
+Data augmentation
+Train-validation split
+Proper preprocessing often significantly improves model performance.
+Step 4: Model Development
+Students may experiment with different approaches, including:
+
+Custom deep learning models.
+Use of various loss functions according to the requirements of the problem.
+Incremental training of models with change of attribute’s properties such as (size of image etc).
+Combining multiple loss functions.
+Pretrained Models and weights are not allowed 
+Step 5: Model Training
+During training, students should monitor:
+Training loss
+Validation loss
+Accuracy
+Overfitting behavior
+Students may experiment with:
+Different optimizers
+Learning rate schedules
+Loss functions
+Regularization techniques
+Step 6: Generate Predictions
+Once the model is trained:
+Run inference on the test dataset
+Generate predictions for each test sample
+Format the predictions according to sample_submission.csv
+Step 7: Submit to Kaggle
+Submit the notebook to competition after saving the notebook version and then going to the competition page(main page/first page) click submit prediction then click on notebook and submit it
+Kaggle will automatically:
+Evaluate the submission
+Display the score on the leaderboard
+Update the ranking
+Students can then improve their model and submit again.
+11. Best Practices for Kaggle Competitions
+Students are encouraged to follow these practices:
+Maintain clean and reproducible code
+Document experiments and results
+Keep all model code commented other than the one which you want to run at the current time
+12. Common Mistakes to Avoid
+Pay attention to below mistakes:
+Incorrect submission format
+Submitting predictions in the wrong order
+13. Learning Objective
+The goal of this competition is not only to achieve a high leaderboard score, but also to:
+Understand the complete machine learning pipeline
+Learn model experimentation and evaluation
+Develop problem-solving skills in deep learning
+
+
+Students should use this competition as an opportunity to explore different techniques and improve their practical understanding of machine learning systems.
+
+

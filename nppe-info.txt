@@ -1,0 +1,234 @@
+NPPE1-DLGenAI Course-Semantic Segmentation
+Train the model to segment the all classes present in the image. Each image has instances from 6 classes.
+
+
+NPPE1-DLGenAI Course-Semantic Segmentation
+
+Submit Prediction
+Overview
+A robotic sorting cell photographs a tray of mixed hardware and must decide, for every pixel, which part it is looking at. Nuts, washers and o-rings are all rings with holes; bolts, springs and bearings pile on top of each other. Getting this wrong means the wrong part goes down the line.
+
+Can you label every pixel of a cluttered parts tray with the correct component type?
+
+This is a multi-class semantic segmentation problem. You are given 2,000 labelled images and asked to predict pixel-level masks for six part classes on 500 unseen images.
+
+Start
+
+2 days ago
+Close
+
+a day to go
+Description
+Background
+Automated parts handling is one of the most widely deployed uses of computer vision in manufacturing. A camera above a bin or conveyor identifies components so a robot can pick, count, sort, or verify them. Unlike a barcode, the vision system has to cope with parts that are unlabelled, arbitrarily oriented, partly hidden beneath one another, and frequently made of the same material as their neighbours.
+
+The task
+You are given RGB images, 384x384 pixels, of a workbench with mechanical fasteners scattered across it. For every pixel in each image, you must predict which of six part classes it belongs to.
+
+The six classes and their pixel labels are:
+
+id   class          appearance
+ 1   hex_nut        six-sided outline, central hole, thick
+ 2   washer         circular outline, central hole, thin and flat
+ 3   bolt           hex head plus a threaded shank
+ 4   ball_bearing   solid sphere, bright highlight on top
+ 5   spring         helical coil, repeating loops
+ 6   o_ring         circular, round tube cross-section, matte
+Apart from semantic segmentation you must also required to name each one correctly.
+
+The metric
+Your submission is scored by the Dice coefficient, which measures the overlap between your predicted mask and the ground truth. For a predicted pixel set 
+ and a true pixel set 
+:
+
+
+The value runs from 0 (no overlap) to 1 (a perfect match). Your final score is the mean of this coefficient over every image and every class — for 
+ test images and 6 classes:
+
+
+In other words, claiming a class that is not in the image costs you a full point for that pair, exactly as much as missing a part entirely.
+
+Evaluation
+This competition is evaluated on the mean Dice coefficient, computed over every (image, class) pair.
+
+For two sets of pixels X (your prediction) and Y (the ground truth):
+
+Dice = 2 · |X ∩ Y| / (|X| + |Y|)
+The final score is the mean of this value across all 3,000 pairs — 500 test images × 6 classes.
+
+Public and private leaderboards
+The public leaderboard is computed on [30]% of the test set and the private leaderboard, which determines your final result, on the remaining [70]%. Build a local validation split and trust it over the public score.
+
+SUBMISSION FILE
+Submit one row per image per class — six rows for every test image, 3,000 rows in total, plus a header.
+
+ImageId_ClassId,EncodedPixels
+img_00007.png_hex_nut,1 3 10 5
+img_00007.png_washer,4 51 87 6 
+img_00007.png_bolt,412 20 799 22
+img_00007.png_ball_bearing,56 4 345 3
+img_00007.png_spring,15234 40
+img_00007.png_o_ring,234 77 345 3
+img_00012.png_hex_nut,343 3 453 15
+...
+The ImageId_ClassId values in sample_submission.csv are exactly the keys you must submit. Do not add, remove or rename rows — the safest approach is to load that file and fill in the EncodedPixels column.
+
+run-length encoding working
+To keep submission files small, masks are encoded as pairs of numbers: a start position and a run length.
+
+1 3 means start at pixel 1 and run for 3 pixels — pixels 1, 2, 3.
+1 3 10 5 means pixels 1, 2, 3, 10, 11, 12, 13, 14. Pixels are numbered from top to bottom, then left to right. Pixel 1 is (row 1, column 1), pixel 2 is (row 2, column 1), and pixel 385 is (row 1, column 2) — because the images are 384 pixels tall. This is column-major, or Fortran, ordering. It is the most common source of errors in segmentation competitions, so verify it before you submit.
+Worked example
+Take a small 4×4 mask, where X marks a part pixel:
+
+        col1  col2  col3  col4
+row1     .     .     .     .
+row2     X     .     .     .
+row3     X     .     .     .
+row4     .     .     .     .
+Reading down each column in turn, the pixels are numbered:
+
+column 1:  1  2  3  4
+column 2:  5  6  7  8
+column 3:  9 10 11 12
+column 4: 13 14 15 16
+Pixels 2 and 3 are set, and they are consecutive, so this is a single run starting at 2 with length 2:
+
+EncodedPixels = "2 2"
+Validity rules
+Your RLE will be rejected if any of these fail:
+
+An even number of values, forming start-length pairs
+All values are positive integers, with start ≥ 1 (positions are 1-indexed)
+Runs do not overlap and do not repeat pixels
+No run extends past pixel 147,456 (384 × 384)
+Reference code
+Copy these two functions into your notebook and use them as-is. The provided code has been tested; use it.
+
+import numpy as np
+
+def rle_encode(mask):
+    """mask: a 384x384 boolean array -> RLE string."""
+    px = np.asarray(mask, np.uint8).T.flatten()
+    px = np.concatenate([[0], px, [0]])
+    runs = np.where(px[1:] != px[:-1])[0] + 1
+    runs[1::2] -= runs[::2]
+    return " ".join(str(int(x)) for x in runs)
+
+def rle_decode(rle, size=384):
+    """RLE string -> 384x384 uint8 array."""
+    m = np.zeros(size * size, np.uint8)
+    if not isinstance(rle, str) or not rle.strip():
+        return m.reshape(size, size, order="F")
+    a = np.asarray(rle.split(), np.int64)
+    for s, l in zip(a[0::2], a[1::2]):
+        m[s - 1: s - 1 + l] = 1
+    return m.reshape(size, size, order="F")
+The provided sanity check — assert np.array_equal(rle_decode(rle_encode(m)), m.astype(np.uint8)) — should always pass on any binary mask you produce. Run it once in your notebook before generating your first submission.
+
+Citation
+AVINASH SINGH913. NPPE1-DLGenAI Course-Semantic Segmentation. https://kaggle.com/competitions/nppe-1-dl-gen-ai-course-semantic-segmentation, 2026. Kaggle.
+
+
+NPPE1-DLGenAI Course-Semantic Segmentation
+Train the model to segment the all classes present in the image. Each image has instances from 6 classes.
+
+
+NPPE1-DLGenAI Course-Semantic Segmentation
+
+Submit Prediction
+Dataset Description
+DATA
+2,000 labelled training images and 500 unlabelled test images, all 384x384 RGB PNG. Every class appears in every image, with 1-3 instances per class.
+
+Files
+train/images/
+2,000 RGB PNG training images.
+
+train/masks/
+The label map for each training image, same filename. The stored pixel value is the class ID (0-6). A colour palette is attached so the files are viewable in an image viewer, but the underlying pixel values are what matter:
+
+import numpy as np
+from PIL import Image
+
+label = np.array(Image.open('train/masks/img_00000.png'))   # values 0-6
+print(np.unique(label))     # -> [0 1 2 3 4 5 6]
+Do not call .convert("RGB") on these files. That returns palette colours instead of class IDs, and is the single most common data-loading mistake in this competition. Load with np.array(Image.open(path)) and nothing else.
+
+train/train.csv
+The same labels in RLE form, with columns ImageId_ClassId and EncodedPixels. Use whichever representation you prefer -- masks or CSV -- they are identical in content. Every row contains a non-empty mask.
+
+test/images/
+500 RGB PNG test images. Predict on these.
+
+sample_submission.csv
+Every key you must submit -- 3,000 rows for 500 images x 6 classes, plus a header. Every row is pre-filled with the placeholder 1 1 (a single-pixel prediction) so the file uploads cleanly as-is. Submitting it unchanged scores approximately 0.
+
+metadata.csv
+Image ID and split (train or test) for every image. Label columns are blank for test rows.
+
+All image files are padded to an identical byte size, so file size carries no information about the image contents.
+
+baseline_starter.py
+A ready-to-run Python script that gets you from zero to a valid submission in under a minute. It builds a stratified train/validation split from train.csv, prints per-class dataset statistics, includes a correct RLE encoder and decoder along with the exact competition metric, and writes a valid submission.csv that scores approximately 0.
+
+The script does not train a model -- it exists so you have a working end-to-end pipeline before you start modelling. Read the code, run it once to confirm your environment is set up, then replace the trivial prediction step with your own model.
+
+Rules
+Pretrained model weights are prohibited. You may use any standard architecture (U-Net, DeepLab, and so on), but every weight must be trained from scratch on the competition training data alone. Any use of ImageNet-pretrained encoders, or weights transferred from any other public dataset, will result in disqualification. Random initialisation (Kaiming, Xavier, and similar) is expected.
+External training data is not allowed. All learning must come from the provided training set.
+Do not share code or predictions with other participants during the competition.
+Your final score is the private leaderboard score, revealed after the deadline.
+Files
+4504 files
+
+Size
+933.11 MB
+
+Type
+png, csv, py
+
+License
+Subject to Competition Rules
+
+Dataset(2 directories, 3 files)
+test
+
+1 directories
+train
+
+2 directories, 1 files
+baseline_starter.py
+
+3.89 kB
+metadata.csv
+
+172.73 kB
+sample_submission.csv
+
+80.53 kB
+Data Explorer
+933.11 MB
+
+Dataset
+
+test
+
+train
+
+baseline_starter.py
+
+metadata.csv
+
+sample_submission.csv
+
+Summary
+4504 files
+
+9 columns
+
+
+Download All
+Metadata
+License
+Subject to Competition Rules
